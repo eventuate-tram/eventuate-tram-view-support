@@ -2,8 +2,8 @@ package io.eventuate.tram.viewsupport.rebuild;
 
 import io.eventuate.common.id.IdGenerator;
 import io.eventuate.common.id.Int128;
-import io.eventuate.common.jdbc.EventuateCommonJdbcOperations;
-import io.eventuate.common.jdbc.EventuateSchema;
+import io.eventuate.common.database.jdbc.EventuateCommonJdbcOperations;
+import io.eventuate.common.database.jdbc.EventuateSchema;
 
 import java.util.Collections;
 
