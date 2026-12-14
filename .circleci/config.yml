@@ -6,6 +6,7 @@ workflows:
     jobs:
       - eventuate-gradle-build-and-test/build-and-test:
           name: mysql-binlog
+          gradle_build_cache: true
           project_name: eventuate-tram-view-support
           gradle_cache_command: ./gradlew testClasses aggregateJavaDocs
           script: |
@@ -13,6 +14,7 @@ workflows:
             ./build-and-test-all-mysql-binlog.sh
       - eventuate-gradle-build-and-test/build-and-test:
           name: mysql-polling
+          gradle_build_cache: true
           project_name: eventuate-tram-view-support
           gradle_cache_command: ./gradlew testClasses aggregateJavaDocs
           script: |
@@ -20,6 +22,7 @@ workflows:
             ./build-and-test-all-mysql-polling.sh
       - eventuate-gradle-build-and-test/build-and-test:
           name: postgres-polling
+          gradle_build_cache: true
           project_name: eventuate-tram-view-support
           gradle_cache_command: ./gradlew testClasses aggregateJavaDocs
           script: |
@@ -27,6 +30,7 @@ workflows:
             ./build-and-test-all-postgres-polling.sh
       - eventuate-gradle-build-and-test/build-and-test:
           name: postgres-wal
+          gradle_build_cache: true
           project_name: eventuate-tram-view-support
           gradle_cache_command: ./gradlew testClasses aggregateJavaDocs
           script: |

@@ -9,6 +9,7 @@ buildscript {
     dependencies {
         classpath "com.avast.gradle:gradle-docker-compose-plugin:$dockerComposePluginVersion"
         classpath "io.eventuate.plugins.gradle:eventuate-plugins-gradle-publish:$eventuatePluginsGradleVersion"
+        classpath "io.eventuate.plugins.gradle:eventuate-plugins-gradle-test-variants:$eventuatePluginsGradleVersion"
     }
 }
 
@@ -40,6 +41,23 @@ allprojects {
 
 }
 
+apply plugin: "io.eventuate.plugins.gradle.testvariants.TestVariants"
+
+testVariants {
+    variant('mysqlBinlog') {
+        database 'mysql'
+    }
+    variant('mysqlPolling') {
+        database 'mysql'
+    }
+    variant('postgresPolling') {
+        database 'postgres'; environment SPRING_PROFILES_ACTIVE: 'postgres'
+    }
+    variant('postgresWal') {
+        database 'postgres'; environment SPRING_PROFILES_ACTIVE: 'postgres'
+    }
+}
+
 dockerCompose {
     environment.put "EVENTUATE_COMMON_DATABASE_VERSION", eventuateCommonDatabaseImageVersion
     environment.put "EVENTUATE_COMMON_ZOOKEEPER_VERSION", eventuateCommonZookeeperImageVersion
@@ -48,25 +66,25 @@ dockerCompose {
 
     removeOrphans = true
 
-    mysqlbinlog {
+    mysqlBinlog {
         projectName = null
         useComposeFiles = ["docker-compose-mysql-binlog.yml"]
         removeContainers = Boolean.valueOf(project.ext.removeContainers)
     }
 
-    mysqlpolling {
+    mysqlPolling {
         projectName = null
         useComposeFiles = ["docker-compose-mysql-polling.yml"]
         removeContainers = Boolean.valueOf(project.ext.removeContainers)
     }
 
-    postgrespolling {
+    postgresPolling {
         projectName = null
         useComposeFiles = ["docker-compose-postgres-polling.yml"]
         removeContainers = Boolean.valueOf(project.ext.removeContainers)
     }
 
-    postgreswal {
+    postgresWal {
         projectName = null
         useComposeFiles = ["docker-compose-postgres-wal.yml"]
         removeContainers = Boolean.valueOf(project.ext.removeContainers)
