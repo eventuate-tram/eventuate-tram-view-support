@@ -1,56 +1,48 @@
 version: 2.1
-jobs:
-  build:
-    machine:
-      image: ubuntu-2204:2024.01.1
-    working_directory: ~/eventuate-tram-view-support
-    steps:
-      - checkout
-      - restore_cache:
-          keys:
-            - eventuate-tram-view-support-{{ checksum "gradle.properties" }}-{{ checksum "gradle/wrapper/gradle-wrapper.properties" }}
-            - eventuate-tram-view-support-
-      - run:
-          command: |
-            . ./.circleci/setenv-circle-ci.sh
-            ./gradlew testClasses aggregateJavaDocs
-      - save_cache:
-          paths:
-            - ~/.gradle
-          key: eventuate-tram-view-support-{{ checksum "gradle.properties" }}-{{ checksum "gradle/wrapper/gradle-wrapper.properties" }}
-      - run:
-          command: |
-            . ./.circleci/setenv-circle-ci.sh
-            ./build-and-test-all-mysql-binlog.sh
-      - run:
-          command: |
-            . ./.circleci/setenv-circle-ci.sh
-            ./build-and-test-all-mysql-polling.sh
-      - run:
-          command: |
-            . ./.circleci/setenv-circle-ci.sh
-            ./build-and-test-all-postgres-polling.sh
-      - run:
-          command: |
-            . ./.circleci/setenv-circle-ci.sh
-            ./build-and-test-all-postgres-wal.sh
-      - run:
-          name: Save test results
-          command: ./.circleci/save-containers-and-tests.sh
-          when: always
-      - store_test_results:
-          path: ~/junit
-      - store_artifacts:
-          path: ~/junit
-      - store_artifacts:
-          path: ~/container-logs
-      - run:
-          name: Publish artifacts
-          command: ./deploy-artifacts.sh
-          when: on_success
+orbs:
+  eventuate-gradle-build-and-test: "eventuate_io/eventuate-gradle-build-and-test@0.2.14"
 workflows:
   build-test-and-deploy:
     jobs:
-      - build:
+      - eventuate-gradle-build-and-test/build-and-test:
+          name: mysql-binlog
+          project_name: eventuate-tram-view-support
+          gradle_cache_command: ./gradlew testClasses aggregateJavaDocs
+          script: |
+            . ./.circleci/setenv-circle-ci.sh
+            ./build-and-test-all-mysql-binlog.sh
+      - eventuate-gradle-build-and-test/build-and-test:
+          name: mysql-polling
+          project_name: eventuate-tram-view-support
+          gradle_cache_command: ./gradlew testClasses aggregateJavaDocs
+          script: |
+            . ./.circleci/setenv-circle-ci.sh
+            ./build-and-test-all-mysql-polling.sh
+      - eventuate-gradle-build-and-test/build-and-test:
+          name: postgres-polling
+          project_name: eventuate-tram-view-support
+          gradle_cache_command: ./gradlew testClasses aggregateJavaDocs
+          script: |
+            . ./.circleci/setenv-circle-ci.sh
+            ./build-and-test-all-postgres-polling.sh
+      - eventuate-gradle-build-and-test/build-and-test:
+          name: postgres-wal
+          project_name: eventuate-tram-view-support
+          gradle_cache_command: ./gradlew testClasses aggregateJavaDocs
+          script: |
+            . ./.circleci/setenv-circle-ci.sh
+            ./build-and-test-all-postgres-wal.sh
+      - eventuate-gradle-build-and-test/build-and-test:
+          name: deploy-artifacts
+          project_name: eventuate-tram-view-support
+          gradle_cache_command: ./gradlew testClasses aggregateJavaDocs
+          script: |
+            . ./.circleci/setenv-circle-ci.sh
+            ./deploy-artifacts.sh
           context:
             - publish
+          requires:
+            - mysql-binlog
+            - mysql-polling
+            - postgres-polling
+            - postgres-wal
