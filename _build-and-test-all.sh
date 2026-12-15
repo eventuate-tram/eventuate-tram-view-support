@@ -11,10 +11,12 @@ GRADLE_ARGS=("$@")
 
 
 function compose() {
-  ./gradlew "${VARIANT}Compose$1"
+  ./gradlew "${VARIANT}Compose$1" "${@:2}"
 }
 
-compose Down
+# Removes the previous run's containers, which removeContainers=false keeps: an old Kafka holds the CDC service's
+# binlog position in an old MySQL
+compose Down -P removeContainers=true
 compose Up
 
 ./gradlew ${GRADLE_ARGS[@]+"${GRADLE_ARGS[@]}"} build -x test "$VARIANT_TASK"
