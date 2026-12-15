@@ -2,7 +2,5 @@
 
 set -e
 
-export DATABASE=mysql
-export MODE=binlog
 
 ./_build-and-test-all.sh mysqlBinlog "$@"
